@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/i18n/LanguageProvider";
 import {
@@ -265,6 +265,8 @@ export function MemberDesk({
     }
   }
 
+  /* Where the chosen member starts, to scroll to on a phone. */
+  const memberTop = useRef<HTMLDivElement | null>(null);
   const load = useCallback(async (id: string) => {
     const res = await fetch(`/api/admin/members?id=${id}`);
     if (!res.ok) return;
@@ -439,7 +441,24 @@ export function MemberDesk({
           {found.map((m) => (
             <li key={m.id}>
               <button
-                onClick={() => void load(m.id)}
+                onClick={() =>
+                  void load(m.id).then(() => {
+                    /* On a phone the member opens *below* the list, so a tap
+                       looked like it did nothing. Take them to it. */
+                    if (window.matchMedia("(max-width: 1023px)").matches) {
+                      /* Two frames later, once the member has rendered: before
+                         that the page is too short to scroll that far. */
+                      requestAnimationFrame(() =>
+                        requestAnimationFrame(() =>
+                          memberTop.current?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          }),
+                        ),
+                      );
+                    }
+                  })
+                }
                 className={cn(
                   "w-full rounded-2xl border px-4 py-3 text-left transition-colors",
                   member?.id === m.id
@@ -501,6 +520,7 @@ export function MemberDesk({
       </div>
 
       {/* ------------------------------------------------------------ member */}
+      <div ref={memberTop} className="min-w-0 scroll-mt-24">
       {!member ? (
         <div className="rounded-3xl border border-dashed border-mocha-200 px-6 py-20 text-center text-sm text-clay">
           {d.member}
@@ -1408,6 +1428,7 @@ export function MemberDesk({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

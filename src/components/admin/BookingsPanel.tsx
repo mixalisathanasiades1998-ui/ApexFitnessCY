@@ -1002,7 +1002,10 @@ export function BookingsPanel({
                       </span>
                     </p>
                   </div>
-                  <div className="flex items-center gap-4">
+                  {/* Wraps on a phone. It did not, and on a narrow screen the
+                      last controls in the row — Change time, Cancel class —
+                      ran off the right-hand edge where nobody could reach them. */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     {/* Reassignable on a class as well as an appointment: an
                         instructor calling in ill is the ordinary case, and it
                         needs fixing on one day rather than on the rota. */}
